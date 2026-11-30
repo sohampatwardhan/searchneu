@@ -1,0 +1,34 @@
+name: MCP
+
+# Secret-free test job for the SearchNEU app suite, which holds the MCP tests.
+# Format, lint, and the full turbo test run stay in ci.yaml. This job does not
+# migrate a database and does not need PROD_DATABASE_URL.
+# db-migrate-prod.yml is unchanged and is not a merge gate on this fork.
+
+on:
+  pull_request:
+    branches: [main]
+
+jobs:
+  mcp-tests:
+    name: MCP tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v6
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24.16.0
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Run SearchNEU unit tests
+        run: pnpm turbo test --filter=@sneu/searchneu
